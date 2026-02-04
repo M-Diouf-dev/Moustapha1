@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#075E54">
+    <title>ChatApp - Moustapha Diouf</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Modal de bienvenue -->
+    <div id="welcomeModal" class="modal active">
+        <div class="modal-content">
+            <h2>🚀 Bienvenue sur ChatApp de Moustapha Diouf DBE6</h2>
+            <p>Entrez votre nom pour commencer</p>
+            <input id="usernameModal" type="text" placeholder="Votre nom" maxlength="20" autocomplete="off">
+            <button id="startChat" class="btn-primary">Commencer</button>
+        </div>
+    </div>
+
+    <!-- Application principale -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button id="backBtn" class="icon-btn" style="display: none;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <div class="header-info">
+                    <h1 id="currentGroup">Aucun groupe</h1>
+                    <p id="onlineCount" class="online-status">Hors ligne</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button id="settingsBtn" class="icon-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v6m-5.2-1.8l4.2-4.2m6 6l-4.2-4.2M1 12h6m6 0h6m-1.8-5.2l-4.2 4.2m6 6l-4.2-4.2"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Zone de groupe -->
+        <div id="groupSelection" class="group-selection active">
+            <div class="group-welcome">
+                <div class="welcome-icon">💬</div>
+                <h2>Rejoindre un groupe</h2>
+                <p>Créez ou rejoignez un groupe pour commencer à discuter</p>
+            </div>
+            <div class="group-form">
+                <input id="groupNameInput" type="text" placeholder="Nom du groupe" maxlength="30" autocomplete="off">
+                <button id="joinGroupBtn" class="btn-primary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14m-7-7l7 7-7 7"/>
+                    </svg>
+                    Rejoindre
+                </button>
+            </div>
+            <div class="recent-groups">
+                <h3>Groupes récents</h3>
+                <ul id="recentGroupsList"></ul>
+            </div>
+        </div>
+
+        <!-- Zone de chat -->
+        <div id="chatArea" class="chat-area">
+            <!-- Messages -->
+            <div class="messages-container" id="messagesContainer">
+                <ul id="messagesList"></ul>
+                <div id="typingIndicator" class="typing-indicator" style="display: none;">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <!-- Zone de saisie -->
+            <div class="input-area">
+                <!-- Barre d'outils -->
+                <div class="toolbar" id="toolbar" style="display: none;">
+                    <button class="emoji-btn" data-emoji="👍">👍</button>
+                    <button class="emoji-btn" data-emoji="❤️">❤️</button>
+                    <button class="emoji-btn" data-emoji="😂">😂</button>
+                    <button class="emoji-btn" data-emoji="😮">😮</button>
+                    <button class="emoji-btn" data-emoji="😢">😢</button>
+                    <button class="emoji-btn" data-emoji="🙏">🙏</button>
+                </div>
+
+                <!-- Formulaire de message -->
+                <form id="messageForm" class="message-form">
+                    <button type="button" id="voiceBtn" class="voice-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                        </svg>
+                    </button>
+                    <div class="input-wrapper">
+                        <input type="text" id="messageInput" placeholder="Message" autocomplete="off" maxlength="1000">
+                        <button type="button" id="emojiPickerBtn" class="emoji-picker-btn">😊</button>
+                    </div>
+                    <button type="submit" id="sendBtn" class="send-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Enregistrement vocal -->
+                <div id="recordingPanel" class="recording-panel" style="display: none;">
+                    <div class="recording-info">
+                        <div class="recording-animation">
+                            <span class="pulse"></span>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                            </svg>
+                        </div>
+                        <span id="recordingTimer">00:00</span>
+                        <span class="recording-hint">Enregistrement en cours...</span>
+                    </div>
+                    <div class="recording-actions">
+                        <button id="cancelRecordBtn" class="btn-cancel">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 6L6 18M6 6l12 12"/>
+                            </svg>
+                            Annuler
+                        </button>
+                        <button id="stopRecordBtn" class="btn-primary">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="6" y="6" width="12" height="12" rx="2"/>
+                            </svg>
+                            Envoyer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des utilisateurs en ligne -->
+        <div id="onlineUsersPanel" class="online-users-panel">
+            <h3>En ligne</h3>
+            <ul id="onlineUsersList"></ul>
+        </div>
+    </div>
+
+    <!-- Modal de paramètres -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Paramètres</h2>
+                <button class="close-modal">×</button>
+            </div>
+            <div class="settings-list">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>Lecture automatique des vocaux</h3>
+                        <p>Les messages vocaux seront lus automatiquement</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="autoPlayToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>Notifications</h3>
+                        <p>Recevoir des notifications pour les nouveaux messages</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="notificationsToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>Son des messages</h3>
+                        <p>Jouer un son à la réception d'un message</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <p class="app-version">ChatApp v2.0 - Par Moustapha Diouf</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu pour messages -->
+    <div id="contextMenu" class="context-menu" style="display: none;">
+        <button data-action="react">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                <line x1="15" y1="9" x2="15.01" y2="9"/>
+            </svg>
+            Réagir
+        </button>
+        <button data-action="copy">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+            </svg>
+            Copier
+        </button>
+        <button data-action="delete" class="danger">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+            </svg>
+            Supprimer
+        </button>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
